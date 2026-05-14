@@ -47,7 +47,13 @@ Plans:
   3. User can open and read the raw transcript for any completed job
   4. User can create a new named prompt profile with a custom workbook generation prompt
   5. User can edit or delete an existing prompt profile from the UI
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 02-01-PLAN.md — Backend API routes: GET /api/jobs list, GET transcript, POST/PUT/DELETE profiles
+- [ ] 02-02-PLAN.md — Job history UI: server-load on mount, transcript preview dialog in JobRow
+- [ ] 02-03-PLAN.md — Profiles UI: /profiles page, ProfileList, ProfileForm with create/edit/delete
+- [ ] 02-04-PLAN.md — Nav wiring: Manage Profiles link on home page + end-to-end human verify
 
 ### Phase 3: Storage & Drive
 **Goal**: User controls where PDFs are saved locally and can optionally push them to Google Drive per run
@@ -66,5 +72,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Working Pipeline | 4.5/5 | In progress (checkpoint) | - |
-| 2. Management | 0/? | Not started | - |
+| 2. Management | 0/4 | Not started | - |
 | 3. Storage & Drive | 0/? | Not started | - |
