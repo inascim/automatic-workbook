@@ -103,6 +103,7 @@ export async function enqueuePipelineJob(jobId: string): Promise<void> {
       const model = getModel(job.aiProvider as AIProviderName);
       markdown = await generateChunkedWorkbook(transcriptText, profile, model);
     } catch (err) {
+      console.error('[Pipeline] GENERATE error:', err);
       await setStatus('FAILED', {
         failedStep: 'GENERATE',
         errorMessage: toHumanError('GENERATE', err),
