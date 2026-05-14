@@ -14,6 +14,7 @@ export interface JobState {
   profileId: string;
   createdAt: number;
   updatedAt: number;
+  videoTitle?: string | null;
 }
 
 const TERMINAL_STATUSES = new Set(['DONE', 'FAILED']);
@@ -22,8 +23,24 @@ const POLL_INTERVAL_MS = 1500;
 export function useJobs() {
   const [jobs, setJobs] = useState<JobState[]>([]);
 
+  // Load persisted job history from the server on mount
+  useEffect(() => {
+    fetch('/api/jobs')
+      .then(r => r.json())
+      .then(data => {
+        if (data.jobs && Array.isArray(data.jobs)) {
+          setJobs(data.jobs as JobState[]);
+        }
+      })
+      .catch(() => {}); // non-fatal — empty state is acceptable
+  }, []);
+
   const addJobs = useCallback((newJobs: JobState[]) => {
-    setJobs(prev => [...newJobs, ...prev]);
+    setJobs(prev => {
+      const map = new Map(prev.map(j => [j.id, j]));
+      newJobs.forEach(j => map.set(j.id, j));
+      return Array.from(map.values()).sort((a, b) => b.createdAt - a.createdAt);
+    });
   }, []);
 
   useEffect(() => {
