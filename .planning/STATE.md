@@ -5,33 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-05-14)
 
 **Core value:** Given one or more YouTube URLs, produce a downloadable study workbook PDF without any manual steps in between.
-**Current focus:** Phase 1 - Working Pipeline
+**Current focus:** Phase 2 - Management
 
 ## Current Position
 
-Phase: 1 of 3 (Working Pipeline)
-Plan: 5 of 5 in current phase
-Status: In progress (awaiting human checkpoint)
-Last activity: 2026-05-14 — Completed 01-05 Tasks 1 & 2 (UI split-layout, polling hook, job list, submit form); Task 3 is human-verify checkpoint
+Phase: 2 of 3 (Management)
+Plan: 1 of 4 in current phase
+Status: In progress
+Last activity: 2026-05-14 — 02-01 complete: backend API routes for job history and profile CRUD
 
-Progress: [████▌░░░░░] 45%
+Progress: [██████░░░░] 60%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
-- Average duration: 9.3 min
-- Total execution time: 42 min
+- Total plans completed: 5
+- Average duration: 8.6 min
+- Total execution time: 46 min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1. Working Pipeline | 4 | 42 min | 10.5 min |
+| 2. Management | 1 | 4 min | 4 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (5 min), 01-02 (10 min), 01-03 (4 min), 01-04 (23 min)
-- Trend: steady (01-04 includes build wait time)
+- Last 5 plans: 01-02 (10 min), 01-03 (4 min), 01-04 (23 min), 01-05 (5 min), 02-01 (4 min)
+- Trend: stable (API-only tasks faster than UI/pipeline tasks)
 
 *Updated after each plan completion*
 
@@ -62,10 +63,20 @@ Recent decisions affecting current work:
 - 01-04: Next.js 15 route params are a Promise — always await params before destructuring { id }
 - 01-05: base-ui CollapsibleTrigger has no asChild prop (unlike Radix) — style directly via className
 - 01-05: base-ui Select onValueChange passes string|null — guard with if(v) before setState
+- 02-01: Drizzle explicit column selection (not .omit()) used for GET /api/jobs to exclude transcriptText from list
+- 02-01: GET route handler typed as _req?: Request (optional) to allow tests to pass NextRequest without TS errors
+- 02-01: DELETE profile guards in order: existence check → isDefault check → count check (avoids count query for common cases)
 
 ### Pending Todos
 
-None yet.
+(none)
+
+### Session Continuity
+
+Last session: 2026-05-14
+Stopped at: Phase 1 approved — proceeding to plan Phase 2 (Management)
+Resume file: None
+Next step: /gsd:plan-phase 2
 
 ### Blockers/Concerns
 
@@ -75,6 +86,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-14T01:24:41Z
-Stopped at: 01-05 Tasks 1 & 2 complete — checkpoint reached for human end-to-end verification of UI
+Last session: 2026-05-14T01:28:00Z
+Stopped at: Completed 02-01-PLAN.md — backend API routes for management phase
 Resume file: None

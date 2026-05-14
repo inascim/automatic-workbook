@@ -18,16 +18,16 @@
 ### Job Management
 
 - [x] **JOB-01**: User sees live job progress during processing (extracting transcript → generating workbook → done)
-- [ ] **JOB-02**: User can view job history showing video title, provider, profile, status, and timestamp
-- [ ] **JOB-03**: User can re-download a completed PDF from job history without reprocessing
+- [x] **JOB-02**: User can view job history showing video title, provider, profile, status, and timestamp
+- [x] **JOB-03**: User can re-download a completed PDF from job history without reprocessing
 - [x] **JOB-04**: User sees a human-readable error message when a job fails (e.g., private video, quota exceeded)
-- [ ] **JOB-05**: User can preview the raw transcript for any completed job
+- [x] **JOB-05**: User can preview the raw transcript for any completed job
 
 ### Prompt Profiles
 
-- [ ] **PROF-01**: User can create a named prompt profile with a custom workbook generation prompt
-- [ ] **PROF-02**: User can edit an existing prompt profile
-- [ ] **PROF-03**: User can delete a prompt profile
+- [x] **PROF-01**: User can create a named prompt profile with a custom workbook generation prompt
+- [x] **PROF-02**: User can edit an existing prompt profile
+- [x] **PROF-03**: User can delete a prompt profile
 - [x] **PROF-04**: A default prompt profile is pre-seeded so the tool works out of the box
 
 ### Storage
@@ -75,13 +75,13 @@
 | PIPE-06 | Phase 1 | Complete (01-03) |
 | PIPE-07 | Phase 1 | Complete |
 | JOB-01 | Phase 1 | Complete |
-| JOB-02 | Phase 2 | Pending |
-| JOB-03 | Phase 2 | Pending |
+| JOB-02 | Phase 2 | Complete |
+| JOB-03 | Phase 2 | Complete |
 | JOB-04 | Phase 1 | Complete |
-| JOB-05 | Phase 2 | Pending |
-| PROF-01 | Phase 2 | Pending |
-| PROF-02 | Phase 2 | Pending |
-| PROF-03 | Phase 2 | Pending |
+| JOB-05 | Phase 2 | Complete |
+| PROF-01 | Phase 2 | Complete |
+| PROF-02 | Phase 2 | Complete |
+| PROF-03 | Phase 2 | Complete |
 | PROF-04 | Phase 1 | Complete (01-01) |
 | STOR-01 | Phase 1 | Complete (01-01) |
 | STOR-02 | Phase 3 | Pending |
