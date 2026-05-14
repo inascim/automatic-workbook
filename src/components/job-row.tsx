@@ -1,0 +1,78 @@
+'use client';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import type { JobState } from '@/hooks/use-jobs';
+
+const STATUS_LABELS: Record<string, string> = {
+  QUEUED: 'Waiting...',
+  EXTRACTING: 'Extracting transcript',
+  GENERATING: 'Generating workbook',
+  RENDERING: 'Rendering PDF',
+  DONE: 'Done',
+  FAILED: 'Failed',
+};
+
+const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+  QUEUED: 'secondary',
+  EXTRACTING: 'secondary',
+  GENERATING: 'secondary',
+  RENDERING: 'secondary',
+  DONE: 'default',
+  FAILED: 'destructive',
+};
+
+function truncateUrl(url: string, maxLen = 50): string {
+  try {
+    const u = new URL(url);
+    const display = u.hostname + u.pathname + (u.search || '');
+    return display.length > maxLen ? display.slice(0, maxLen) + '…' : display;
+  } catch {
+    return url.slice(0, maxLen);
+  }
+}
+
+function handleDownload(jobId: string, format: 'pdf' | 'docx') {
+  window.open(`/api/jobs/${jobId}/download?format=${format}`, '_blank');
+}
+
+export function JobRow({ job }: { job: JobState }) {
+  const isDone = job.status === 'DONE';
+  const isFailed = job.status === 'FAILED';
+
+  return (
+    <div className="flex flex-col gap-2 p-4 border rounded-lg bg-card">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm text-muted-foreground truncate flex-1" title={job.youtubeUrl}>
+          {truncateUrl(job.youtubeUrl)}
+        </span>
+        <Badge variant={STATUS_VARIANT[job.status] ?? 'secondary'}>
+          {STATUS_LABELS[job.status] ?? job.status}
+        </Badge>
+      </div>
+
+      {isFailed && job.errorMessage && (
+        <p className="text-sm text-destructive">{job.errorMessage}</p>
+      )}
+
+      {isDone && (
+        <div className="flex gap-2 mt-1">
+          <Button
+            size="sm"
+            variant="default"
+            onClick={() => handleDownload(job.id, 'pdf')}
+          >
+            Download PDF
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => handleDownload(job.id, 'docx')}
+          >
+            Download DOCX
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
