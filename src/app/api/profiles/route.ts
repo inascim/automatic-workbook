@@ -16,7 +16,7 @@ const createProfileSchema = z.object({
 export async function GET() {
   const db = getDb();
   const allProfiles = await db
-    .select({ id: profiles.id, name: profiles.name, isDefault: profiles.isDefault })
+    .select({ id: profiles.id, name: profiles.name, prompt: profiles.prompt, isDefault: profiles.isDefault })
     .from(profiles)
     .orderBy(asc(profiles.name));
   return NextResponse.json({ profiles: allProfiles });
