@@ -1,5 +1,5 @@
 /**
- * Tests for POST /api/jobs and GET /api/jobs/[id]
+ * Tests for POST /api/jobs, GET /api/jobs list, and GET /api/jobs/[id]
  *
  * We test the route handler functions directly, mocking the DB and pipeline.
  */
@@ -12,6 +12,11 @@ const mockInsert = jest.fn();
 const mockValues = jest.fn().mockResolvedValue(undefined);
 mockInsert.mockReturnValue({ values: mockValues });
 
+// Mock for chained select().from().orderBy()
+const mockOrderBy = jest.fn();
+const mockFrom = jest.fn().mockReturnValue({ orderBy: mockOrderBy });
+const mockSelect = jest.fn().mockReturnValue({ from: mockFrom });
+
 jest.mock('@/lib/db/index', () => ({
   getDb: () => ({
     query: {
@@ -19,6 +24,7 @@ jest.mock('@/lib/db/index', () => ({
       profiles: { findFirst: mockFindFirst },
     },
     insert: mockInsert,
+    select: mockSelect,
   }),
 }));
 
@@ -34,8 +40,9 @@ jest.mock('uuid', () => ({
 }));
 
 // Import routes after mocks are set up
-import { POST } from './route';
+import { POST, GET as GETList } from './route';
 import { GET } from './[id]/route';
+import { GET as GETTranscript } from './[id]/transcript/route';
 
 function makeRequest(method: string, body?: unknown): NextRequest {
   const url = 'http://localhost:3000/api/jobs';
@@ -132,6 +139,95 @@ describe('GET /api/jobs/[id]', () => {
 
     const req = new NextRequest('http://localhost:3000/api/jobs/nonexistent');
     const res = await GET(req, { params: Promise.resolve({ id: 'nonexistent' }) });
+    expect(res.status).toBe(404);
+    const data = await res.json();
+    expect(data.error).toBe('Not found');
+  });
+});
+
+describe('GET /api/jobs (list)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSelect.mockReturnValue({ from: mockFrom });
+    mockFrom.mockReturnValue({ orderBy: mockOrderBy });
+  });
+
+  it('Test 7: returns 200 with jobs array', async () => {
+    const mockJobs = [
+      { id: 'job-1', youtubeUrl: 'https://www.youtube.com/watch?v=a', status: 'DONE', createdAt: 2000, updatedAt: 2000, videoTitle: null, failedStep: null, errorMessage: null, transcriptProvider: 'youtube-captions', aiProvider: 'claude', profileId: 'p1', pdfPath: null, docxPath: null },
+      { id: 'job-2', youtubeUrl: 'https://www.youtube.com/watch?v=b', status: 'QUEUED', createdAt: 1000, updatedAt: 1000, videoTitle: null, failedStep: null, errorMessage: null, transcriptProvider: 'youtube-captions', aiProvider: 'claude', profileId: 'p1', pdfPath: null, docxPath: null },
+    ];
+    mockOrderBy.mockResolvedValue(mockJobs);
+
+    const req = new NextRequest('http://localhost:3000/api/jobs');
+    const res = await GETList(req);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.jobs).toHaveLength(2);
+    expect(data.jobs[0].id).toBe('job-1');
+  });
+
+  it('Test 8: does NOT include transcriptText in any job', async () => {
+    const mockJobsWithTranscript = [
+      { id: 'job-1', youtubeUrl: 'https://www.youtube.com/watch?v=a', status: 'DONE', createdAt: 2000, updatedAt: 2000, videoTitle: null, failedStep: null, errorMessage: null, transcriptProvider: 'youtube-captions', aiProvider: 'claude', profileId: 'p1', pdfPath: null, docxPath: null },
+    ];
+    mockOrderBy.mockResolvedValue(mockJobsWithTranscript);
+
+    const req = new NextRequest('http://localhost:3000/api/jobs');
+    const res = await GETList(req);
+    const data = await res.json();
+    expect(data.jobs[0]).not.toHaveProperty('transcriptText');
+  });
+
+  it('Test 9: returns empty array when no jobs exist', async () => {
+    mockOrderBy.mockResolvedValue([]);
+
+    const req = new NextRequest('http://localhost:3000/api/jobs');
+    const res = await GETList(req);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.jobs).toHaveLength(0);
+  });
+});
+
+describe('GET /api/jobs/[id]/transcript', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('Test 10: returns 200 with transcript for a job that has one', async () => {
+    mockFindFirst.mockResolvedValue({
+      id: 'job-123',
+      status: 'DONE',
+      transcriptText: 'Hello world transcript content here',
+    });
+
+    const req = new NextRequest('http://localhost:3000/api/jobs/job-123/transcript');
+    const res = await GETTranscript(req, { params: Promise.resolve({ id: 'job-123' }) });
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.transcript).toBe('Hello world transcript content here');
+  });
+
+  it('Test 11: returns 404 with "No transcript available" for job without transcript', async () => {
+    mockFindFirst.mockResolvedValue({
+      id: 'job-456',
+      status: 'QUEUED',
+      transcriptText: null,
+    });
+
+    const req = new NextRequest('http://localhost:3000/api/jobs/job-456/transcript');
+    const res = await GETTranscript(req, { params: Promise.resolve({ id: 'job-456' }) });
+    expect(res.status).toBe(404);
+    const data = await res.json();
+    expect(data.error).toBe('No transcript available');
+  });
+
+  it('Test 12: returns 404 with "Not found" for unknown job id', async () => {
+    mockFindFirst.mockResolvedValue(null);
+
+    const req = new NextRequest('http://localhost:3000/api/jobs/unknown-id/transcript');
+    const res = await GETTranscript(req, { params: Promise.resolve({ id: 'unknown-id' }) });
     expect(res.status).toBe(404);
     const data = await res.json();
     expect(data.error).toBe('Not found');
