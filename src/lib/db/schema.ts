@@ -17,6 +17,7 @@ export const jobs = sqliteTable('jobs', {
   transcriptText: text('transcript_text'),
   pdfPath: text('pdf_path'),
   docxPath: text('docx_path'),
+  mdPath: text('md_path'),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
 });

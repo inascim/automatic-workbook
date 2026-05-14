@@ -56,6 +56,7 @@ export async function enqueuePipelineJob(jobId: string): Promise<void> {
         transcriptText: string;
         pdfPath: string;
         docxPath: string;
+        mdPath: string;
       }>
     ) {
       await db
@@ -125,8 +126,8 @@ export async function enqueuePipelineJob(jobId: string): Promise<void> {
         renderWorkbookPdf(markdown),
         renderWorkbookDocx(markdown),
       ]);
-      const { pdfPath, docxPath } = await saveJobFiles(jobId, pdfBuffer, docxBuffer);
-      await setStatus('DONE', { pdfPath, docxPath });
+      const { pdfPath, docxPath, mdPath } = await saveJobFiles(jobId, pdfBuffer, docxBuffer, markdown);
+      await setStatus('DONE', { pdfPath, docxPath, mdPath });
     } catch (err) {
       await setStatus('FAILED', {
         failedStep: 'RENDER',

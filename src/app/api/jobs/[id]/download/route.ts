@@ -12,8 +12,8 @@ export async function GET(
   const { id } = await params;
   const format = req.nextUrl.searchParams.get('format') ?? 'pdf';
 
-  if (format !== 'pdf' && format !== 'docx') {
-    return NextResponse.json({ error: 'Invalid format. Use pdf or docx.' }, { status: 400 });
+  if (format !== 'pdf' && format !== 'docx' && format !== 'md') {
+    return NextResponse.json({ error: 'Invalid format. Use pdf, docx, or md.' }, { status: 400 });
   }
 
   const db = getDb();
@@ -26,7 +26,7 @@ export async function GET(
     return NextResponse.json({ error: 'Job not complete' }, { status: 409 });
   }
 
-  const filePath = format === 'docx' ? job.docxPath : job.pdfPath;
+  const filePath = format === 'docx' ? job.docxPath : format === 'md' ? job.mdPath : job.pdfPath;
   if (!filePath) {
     return NextResponse.json({ error: 'File not available' }, { status: 404 });
   }
@@ -42,6 +42,8 @@ export async function GET(
   const contentType =
     format === 'docx'
       ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      : format === 'md'
+      ? 'text/markdown; charset=utf-8'
       : 'application/pdf';
 
   return new NextResponse(new Uint8Array(buffer), {

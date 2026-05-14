@@ -34,7 +34,7 @@ function truncateUrl(url: string, maxLen = 50): string {
   }
 }
 
-function handleDownload(jobId: string, format: 'pdf' | 'docx') {
+function handleDownload(jobId: string, format: 'pdf' | 'docx' | 'md') {
   window.open(`/api/jobs/${jobId}/download?format=${format}`, '_blank');
 }
 
@@ -101,6 +101,13 @@ export function JobRow({ job }: { job: JobState }) {
             onClick={() => handleDownload(job.id, 'docx')}
           >
             Download DOCX
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => handleDownload(job.id, 'md')}
+          >
+            Download MD
           </Button>
 
           <Dialog.Root open={transcriptOpen} onOpenChange={(o) => setTranscriptOpen(o)}>
