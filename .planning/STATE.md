@@ -10,27 +10,27 @@ See: .planning/PROJECT.md (updated 2026-05-14)
 ## Current Position
 
 Phase: 1 of 3 (Working Pipeline)
-Plan: 2 of 5 in current phase
+Plan: 3 of 5 in current phase
 Status: In progress
-Last activity: 2026-05-14 — Completed 01-02-PLAN.md (TranscriptProvider interface, YouTubeCaptionsProvider, chunker)
+Last activity: 2026-05-14 — Completed 01-03-PLAN.md (AI providers, PDF/DOCX renderers, pipeline orchestrator)
 
-Progress: [██░░░░░░░░] 20%
+Progress: [███░░░░░░░] 30%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 2
-- Average duration: 7.5 min
-- Total execution time: 15 min
+- Total plans completed: 3
+- Average duration: 6.3 min
+- Total execution time: 19 min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1. Working Pipeline | 2 | 15 min | 7.5 min |
+| 1. Working Pipeline | 3 | 19 min | 6.3 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (5 min), 01-02 (10 min)
+- Last 5 plans: 01-01 (5 min), 01-02 (10 min), 01-03 (4 min)
 - Trend: steady
 
 *Updated after each plan completion*
@@ -54,6 +54,9 @@ Recent decisions affecting current work:
 - 01-02: WhisperProvider is Phase 1 stub (yt-dlp audio extraction deferred to later task)
 - 01-02: LanguageModel replaces LanguageModelV1 in ai SDK v6
 - 01-02: jest + ts-jest added as test infrastructure for TDD tasks
+- 01-03: pdf.tsx extension required (JSX in .ts causes TS parse errors with jsx="react-jsx")
+- 01-03: @mohtasham/md-to-docx returns Blob not Buffer — convert via blob.arrayBuffer() + Buffer.from()
+- 01-03: ReactPDF default import then destructure (export=ReactPDF namespace + esModuleInterop=true)
 
 ### Pending Todos
 
@@ -67,6 +70,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-14T00:45:00Z
-Stopped at: Completed 01-02-PLAN.md — TranscriptProvider interface, YouTubeCaptionsProvider, chunker, WhisperProvider stub
+Last session: 2026-05-14T00:46:35Z
+Stopped at: Completed 01-03-PLAN.md — AI providers, PDF/DOCX renderers, p-queue singleton, pipeline orchestrator
 Resume file: None

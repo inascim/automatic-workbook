@@ -33,7 +33,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 - [x] 01-01-PLAN.md — Project scaffolding, DB schema, seed profile, instrumentation
 - [x] 01-02-PLAN.md — TranscriptProvider interface, YouTube captions (dual-library fallback), Whisper stub, chunker
-- [ ] 01-03-PLAN.md — AI providers, model factory, PDF/DOCX renderers, pipeline orchestrator
+- [x] 01-03-PLAN.md — AI providers, model factory, PDF/DOCX renderers, pipeline orchestrator
 - [ ] 01-04-PLAN.md — API routes: job submission, status polling, file download, profiles
 - [ ] 01-05-PLAN.md — Split-layout UI, submit form, live job list, polling hook, end-to-end verify
 
@@ -65,6 +65,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Working Pipeline | 2/5 | In progress | - |
+| 1. Working Pipeline | 3/5 | In progress | - |
 | 2. Management | 0/? | Not started | - |
 | 3. Storage & Drive | 0/? | Not started | - |
