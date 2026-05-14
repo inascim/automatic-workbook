@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-05-14)
 ## Current Position
 
 Phase: 1 of 3 (Working Pipeline)
-Plan: 3 of 5 in current phase
+Plan: 4 of 5 in current phase
 Status: In progress
-Last activity: 2026-05-14 — Completed 01-03-PLAN.md (AI providers, PDF/DOCX renderers, pipeline orchestrator)
+Last activity: 2026-05-14 — Completed 01-04-PLAN.md (API routes: job submission, status, download, profiles)
 
-Progress: [███░░░░░░░] 30%
+Progress: [████░░░░░░] 40%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
-- Average duration: 6.3 min
-- Total execution time: 19 min
+- Total plans completed: 4
+- Average duration: 9.3 min
+- Total execution time: 42 min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1. Working Pipeline | 3 | 19 min | 6.3 min |
+| 1. Working Pipeline | 4 | 42 min | 10.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (5 min), 01-02 (10 min), 01-03 (4 min)
-- Trend: steady
+- Last 5 plans: 01-01 (5 min), 01-02 (10 min), 01-03 (4 min), 01-04 (23 min)
+- Trend: steady (01-04 includes build wait time)
 
 *Updated after each plan completion*
 
@@ -57,6 +57,9 @@ Recent decisions affecting current work:
 - 01-03: pdf.tsx extension required (JSX in .ts causes TS parse errors with jsx="react-jsx")
 - 01-03: @mohtasham/md-to-docx returns Blob not Buffer — convert via blob.arrayBuffer() + Buffer.from()
 - 01-03: ReactPDF default import then destructure (export=ReactPDF namespace + esModuleInterop=true)
+- 01-04: Zod v4 uses .issues not .errors — ZodError.errors is undefined in Zod v4; access validation issues via .issues
+- 01-04: Buffer not assignable to BodyInit — wrap Buffer with new Uint8Array(buffer) for NextResponse constructor
+- 01-04: Next.js 15 route params are a Promise — always await params before destructuring { id }
 
 ### Pending Todos
 
@@ -70,6 +73,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-14T00:46:35Z
-Stopped at: Completed 01-03-PLAN.md — AI providers, PDF/DOCX renderers, p-queue singleton, pipeline orchestrator
+Last session: 2026-05-14T01:12:15Z
+Stopped at: Completed 01-04-PLAN.md — API routes: job submission, status polling, download, profiles
 Resume file: None

@@ -7,20 +7,20 @@
 
 ### Core Pipeline
 
-- [ ] **PIPE-01**: User can submit a single YouTube URL to start a workbook job
-- [ ] **PIPE-02**: User can submit a list of YouTube URLs and receive one PDF per video
+- [x] **PIPE-01**: User can submit a single YouTube URL to start a workbook job
+- [x] **PIPE-02**: User can submit a list of YouTube URLs and receive one PDF per video
 - [x] **PIPE-03**: User can select the transcription provider at submission time (YouTube captions, Whisper, Gemini)
 - [x] **PIPE-04**: User can select the AI provider at submission time (Claude, OpenAI, Gemini)
 - [x] **PIPE-05**: User can select a named prompt profile at submission time
 - [x] **PIPE-06**: System generates a structured PDF study workbook from the transcript using the selected AI and profile
-- [ ] **PIPE-07**: User can download the generated PDF from the web UI
+- [x] **PIPE-07**: User can download the generated PDF from the web UI
 
 ### Job Management
 
-- [ ] **JOB-01**: User sees live job progress during processing (extracting transcript → generating workbook → done)
+- [x] **JOB-01**: User sees live job progress during processing (extracting transcript → generating workbook → done)
 - [ ] **JOB-02**: User can view job history showing video title, provider, profile, status, and timestamp
 - [ ] **JOB-03**: User can re-download a completed PDF from job history without reprocessing
-- [ ] **JOB-04**: User sees a human-readable error message when a job fails (e.g., private video, quota exceeded)
+- [x] **JOB-04**: User sees a human-readable error message when a job fails (e.g., private video, quota exceeded)
 - [ ] **JOB-05**: User can preview the raw transcript for any completed job
 
 ### Prompt Profiles
@@ -67,17 +67,17 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PIPE-01 | Phase 1 | Pending |
-| PIPE-02 | Phase 1 | Pending |
+| PIPE-01 | Phase 1 | Complete |
+| PIPE-02 | Phase 1 | Complete |
 | PIPE-03 | Phase 1 | Complete (01-02) |
 | PIPE-04 | Phase 1 | Complete (01-03) |
 | PIPE-05 | Phase 1 | Complete (01-03) |
 | PIPE-06 | Phase 1 | Complete (01-03) |
-| PIPE-07 | Phase 1 | Pending |
-| JOB-01 | Phase 1 | Pending |
+| PIPE-07 | Phase 1 | Complete |
+| JOB-01 | Phase 1 | Complete |
 | JOB-02 | Phase 2 | Pending |
 | JOB-03 | Phase 2 | Pending |
-| JOB-04 | Phase 1 | Pending |
+| JOB-04 | Phase 1 | Complete |
 | JOB-05 | Phase 2 | Pending |
 | PROF-01 | Phase 2 | Pending |
 | PROF-02 | Phase 2 | Pending |
