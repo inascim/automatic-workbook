@@ -50,9 +50,9 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Backend API routes: GET /api/jobs list, GET transcript, POST/PUT/DELETE profiles
+- [x] 02-01-PLAN.md — Backend API routes: GET /api/jobs list, GET transcript, POST/PUT/DELETE profiles
 - [ ] 02-02-PLAN.md — Job history UI: server-load on mount, transcript preview dialog in JobRow
-- [ ] 02-03-PLAN.md — Profiles UI: /profiles page, ProfileList, ProfileForm with create/edit/delete
+- [x] 02-03-PLAN.md — Profiles UI: /profiles page, ProfileList, ProfileForm with create/edit/delete
 - [ ] 02-04-PLAN.md — Nav wiring: Manage Profiles link on home page + end-to-end human verify
 
 ### Phase 3: Storage & Drive
@@ -72,5 +72,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Working Pipeline | 4.5/5 | In progress (checkpoint) | - |
-| 2. Management | 1/4 | In Progress|  |
+| 2. Management | 2/4 | In Progress|  |
 | 3. Storage & Drive | 0/? | Not started | - |
