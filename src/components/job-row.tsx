@@ -59,15 +59,27 @@ export function JobRow({ job }: { job: JobState }) {
 
   const displayTitle = job.videoTitle ?? truncateUrl(job.youtubeUrl);
 
+  const providerLabel = [job.aiProvider, job.transcriptProvider]
+    .filter(Boolean)
+    .join(' · ');
+
+  const timestamp = new Date(job.createdAt).toLocaleString(undefined, {
+    month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+  });
+
   return (
     <div className="flex flex-col gap-2 p-4 border rounded-lg bg-card">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm text-muted-foreground truncate flex-1" title={job.youtubeUrl}>
+        <span className="text-sm font-medium truncate flex-1" title={job.youtubeUrl}>
           {displayTitle}
         </span>
         <Badge variant={STATUS_VARIANT[job.status] ?? 'secondary'}>
           {STATUS_LABELS[job.status] ?? job.status}
         </Badge>
+      </div>
+      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+        <span>{timestamp}</span>
+        {providerLabel && <span>{providerLabel}</span>}
       </div>
 
       {isFailed && job.errorMessage && (
