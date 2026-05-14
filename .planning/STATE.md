@@ -28,11 +28,11 @@ Progress: [████████░░] 75%
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 1. Working Pipeline | 4 | 42 min | 10.5 min |
-| 2. Management | 1 | 4 min | 4 min |
+| 2. Management | 2 | 7 min | 3.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-02 (10 min), 01-03 (4 min), 01-04 (23 min), 01-05 (5 min), 02-01 (4 min)
-- Trend: stable (API-only tasks faster than UI/pipeline tasks)
+- Last 5 plans: 01-03 (4 min), 01-04 (23 min), 01-05 (5 min), 02-01 (4 min), 02-02 (3 min)
+- Trend: stable (UI hook/component tasks run fast)
 
 *Updated after each plan completion*
 
