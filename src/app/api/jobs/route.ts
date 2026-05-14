@@ -4,11 +4,45 @@ import { z } from 'zod';
 import { getDb } from '@/lib/db/index';
 import { jobs, profiles } from '@/lib/db/schema';
 import { enqueuePipelineJob } from '@/lib/pipeline/index';
-import { eq } from 'drizzle-orm';
+import { eq, desc } from 'drizzle-orm';
 
-const submitSchema = z.object({
+export const dynamic = 'force-dynamic';
+
+export async function GET() {
+  const db = getDb();
+  const allJobs = await db
+    .select({
+      id: jobs.id,
+      youtubeUrl: jobs.youtubeUrl,
+      videoTitle: jobs.videoTitle,
+      status: jobs.status,
+      failedStep: jobs.failedStep,
+      errorMessage: jobs.errorMessage,
+      transcriptProvider: jobs.transcriptProvider,
+      aiProvider: jobs.aiProvider,
+      profileId: jobs.profileId,
+      pdfPath: jobs.pdfPath,
+      docxPath: jobs.docxPath,
+      createdAt: jobs.createdAt,
+      updatedAt: jobs.updatedAt,
+    })
+    .from(jobs)
+    .orderBy(desc(jobs.createdAt));
+  return NextResponse.json({ jobs: allJobs });
+}
+
+const urlSubmitSchema = z.object({
+  mode: z.literal('youtube').optional(),
   urls: z.array(z.string().url()).min(1, 'No URLs provided'),
   transcriptProvider: z.enum(['youtube-captions', 'whisper', 'gemini']).default('youtube-captions'),
+  aiProvider: z.enum(['claude', 'openai', 'gemini']).default('claude'),
+  profileId: z.string().optional(),
+});
+
+const fileSubmitSchema = z.object({
+  mode: z.literal('file'),
+  transcriptText: z.string().min(1, 'File content is empty'),
+  fileName: z.string().min(1),
   aiProvider: z.enum(['claude', 'openai', 'gemini']).default('claude'),
   profileId: z.string().optional(),
 });
@@ -34,7 +68,43 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
 
-  const parsed = submitSchema.safeParse(body);
+  const isFileMode = typeof body === 'object' && body !== null && (body as Record<string, unknown>).mode === 'file';
+
+  if (isFileMode) {
+    const parsed = fileSubmitSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Invalid request' }, { status: 400 });
+    }
+    const { transcriptText, fileName, aiProvider, profileId } = parsed.data;
+
+    const db = getDb();
+    let resolvedProfileId = profileId;
+    if (!resolvedProfileId) {
+      const defaultProfile = await db.query.profiles.findFirst({ where: eq(profiles.isDefault, true) });
+      if (!defaultProfile) {
+        return NextResponse.json({ error: 'No default profile found.' }, { status: 500 });
+      }
+      resolvedProfileId = defaultProfile.id;
+    }
+
+    const now = Date.now();
+    const job = {
+      id: uuidv4(),
+      youtubeUrl: fileName,
+      status: 'QUEUED',
+      transcriptProvider: 'txt-file',
+      aiProvider,
+      profileId: resolvedProfileId!,
+      transcriptText,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await db.insert(jobs).values([job]);
+    enqueuePipelineJob(job.id).catch(err => console.error(`[API] Failed to enqueue job ${job.id}:`, err));
+    return NextResponse.json({ jobs: [job] }, { status: 201 });
+  }
+
+  const parsed = urlSubmitSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Invalid request' }, { status: 400 });
   }
