@@ -6,7 +6,7 @@ import { JobList } from '@/components/job-list';
 import { useJobs } from '@/hooks/use-jobs';
 
 export default function HomePage() {
-  const { jobs, addJobs } = useJobs();
+  const { jobs, addJobs, clearJobs } = useJobs();
 
   return (
     <main className="min-h-screen bg-background">
@@ -29,14 +29,24 @@ export default function HomePage() {
 
           {/* Right panel: Job history */}
           <div className="flex flex-col gap-4">
-            <h2 className="text-lg font-semibold">
-              Jobs
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">
+                Jobs
+                {jobs.length > 0 && (
+                  <span className="ml-2 text-sm font-normal text-muted-foreground">
+                    ({jobs.length})
+                  </span>
+                )}
+              </h2>
               {jobs.length > 0 && (
-                <span className="ml-2 text-sm font-normal text-muted-foreground">
-                  ({jobs.length})
-                </span>
+                <button
+                  onClick={clearJobs}
+                  className="text-xs text-muted-foreground hover:text-destructive transition-colors"
+                >
+                  Clear history
+                </button>
               )}
-            </h2>
+            </div>
             <JobList jobs={jobs} />
           </div>
         </div>

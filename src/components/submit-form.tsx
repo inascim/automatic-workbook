@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -27,8 +27,13 @@ interface SubmitFormProps {
   onJobsCreated: (jobs: JobState[]) => void;
 }
 
+type InputMode = 'youtube' | 'file';
+
 export function SubmitForm({ onJobsCreated }: SubmitFormProps) {
+  const [inputMode, setInputMode] = useState<InputMode>('youtube');
   const [urlText, setUrlText] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [transcriptProvider, setTranscriptProvider] = useState('youtube-captions');
   const [aiProvider, setAiProvider] = useState('claude');
   const [profileId, setProfileId] = useState('');
@@ -37,7 +42,6 @@ export function SubmitForm({ onJobsCreated }: SubmitFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  // Fetch profiles on mount
   useEffect(() => {
     fetch('/api/profiles')
       .then(r => r.json())
@@ -51,9 +55,49 @@ export function SubmitForm({ onJobsCreated }: SubmitFormProps) {
       .catch(() => {/* profiles load failure is non-fatal */});
   }, []);
 
+  function switchMode(mode: InputMode) {
+    setInputMode(mode);
+    setSubmitError(null);
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitError(null);
+
+    if (inputMode === 'file') {
+      if (!selectedFile) {
+        setSubmitError('Please select a .txt file.');
+        return;
+      }
+      setIsSubmitting(true);
+      try {
+        const transcriptText = await selectedFile.text();
+        const res = await fetch('/api/jobs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: 'file',
+            transcriptText,
+            fileName: selectedFile.name,
+            aiProvider,
+            profileId: profileId || undefined,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setSubmitError(data.error ?? 'Submission failed');
+          return;
+        }
+        onJobsCreated(data.jobs);
+        setSelectedFile(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+      } catch {
+        setSubmitError('Network error — could not reach the server.');
+      } finally {
+        setIsSubmitting(false);
+      }
+      return;
+    }
 
     const urls = urlText
       .split('\n')
@@ -89,41 +133,85 @@ export function SubmitForm({ onJobsCreated }: SubmitFormProps) {
     }
   }
 
+  const canSubmit = inputMode === 'youtube'
+    ? urlText.trim().length > 0
+    : selectedFile !== null;
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium" htmlFor="url-input">
-          YouTube URL(s)
-        </label>
-        <Textarea
-          id="url-input"
-          placeholder="Paste one YouTube URL per line"
-          value={urlText}
-          onChange={e => setUrlText(e.target.value)}
-          rows={4}
-          className="resize-none font-mono text-sm"
-          disabled={isSubmitting}
-        />
+      {/* Mode toggle */}
+      <div className="flex rounded-md border overflow-hidden text-sm">
+        <button
+          type="button"
+          onClick={() => switchMode('youtube')}
+          className={`flex-1 py-1.5 px-3 transition-colors ${inputMode === 'youtube' ? 'bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:text-foreground'}`}
+        >
+          YouTube URL
+        </button>
+        <button
+          type="button"
+          onClick={() => switchMode('file')}
+          className={`flex-1 py-1.5 px-3 transition-colors ${inputMode === 'file' ? 'bg-primary text-primary-foreground' : 'bg-background text-muted-foreground hover:text-foreground'}`}
+        >
+          Text file
+        </button>
       </div>
+
+      {inputMode === 'youtube' ? (
+        <div className="flex flex-col gap-2">
+          <label className="text-sm font-medium" htmlFor="url-input">
+            YouTube URL(s)
+          </label>
+          <Textarea
+            id="url-input"
+            placeholder="Paste one YouTube URL per line"
+            value={urlText}
+            onChange={e => setUrlText(e.target.value)}
+            rows={4}
+            className="resize-none font-mono text-sm"
+            disabled={isSubmitting}
+          />
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <label className="text-sm font-medium" htmlFor="file-input">
+            Transcript file (.txt)
+          </label>
+          <input
+            id="file-input"
+            ref={fileInputRef}
+            type="file"
+            accept=".txt,text/plain"
+            disabled={isSubmitting}
+            onChange={e => setSelectedFile(e.target.files?.[0] ?? null)}
+            className="text-sm file:mr-3 file:py-1 file:px-3 file:rounded file:border-0 file:text-sm file:bg-muted file:text-foreground hover:file:bg-muted/80 cursor-pointer"
+          />
+          {selectedFile && (
+            <p className="text-xs text-muted-foreground">{selectedFile.name} — {(selectedFile.size / 1024).toFixed(1)} KB</p>
+          )}
+        </div>
+      )}
 
       <Collapsible open={isAdvancedOpen} onOpenChange={setIsAdvancedOpen}>
         <CollapsibleTrigger className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors py-1">
           {isAdvancedOpen ? '▾' : '▸'} Advanced options
         </CollapsibleTrigger>
         <CollapsibleContent className="flex flex-col gap-3 pt-3">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium">Transcript provider</label>
-            <Select value={transcriptProvider} onValueChange={v => { if (v) setTranscriptProvider(v); }}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="youtube-captions">YouTube Captions</SelectItem>
-                <SelectItem value="whisper">OpenAI Whisper</SelectItem>
-                <SelectItem value="gemini">Gemini (Audio)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          {inputMode === 'youtube' && (
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-medium">Transcript provider</label>
+              <Select value={transcriptProvider} onValueChange={v => { if (v) setTranscriptProvider(v); }}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="youtube-captions">YouTube Captions</SelectItem>
+                  <SelectItem value="whisper">OpenAI Whisper</SelectItem>
+                  <SelectItem value="gemini">Gemini (Audio)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium">AI provider</label>
@@ -163,7 +251,7 @@ export function SubmitForm({ onJobsCreated }: SubmitFormProps) {
         <p className="text-sm text-destructive">{submitError}</p>
       )}
 
-      <Button type="submit" disabled={isSubmitting || urlText.trim().length === 0}>
+      <Button type="submit" disabled={isSubmitting || !canSubmit}>
         {isSubmitting ? 'Submitting…' : 'Generate Workbook'}
       </Button>
     </form>

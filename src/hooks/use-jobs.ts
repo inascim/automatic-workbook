@@ -72,5 +72,10 @@ export function useJobs() {
     return () => clearInterval(interval);
   }, [jobs]);
 
-  return { jobs, addJobs };
+  const clearJobs = useCallback(async () => {
+    await fetch('/api/jobs', { method: 'DELETE' });
+    setJobs([]);
+  }, []);
+
+  return { jobs, addJobs, clearJobs };
 }

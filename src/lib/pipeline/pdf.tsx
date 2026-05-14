@@ -1,10 +1,10 @@
 import React from 'react';
-import ReactPDF from '@react-pdf/renderer';
+import ReactPDF, { renderToBuffer } from '@react-pdf/renderer';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import type { Root, Content, Heading, Paragraph, List, ListItem, Code, Blockquote } from 'mdast';
 
-const { Document, Page, Text, View, StyleSheet, renderToBuffer } = ReactPDF;
+const { Document, Page, Text, View, StyleSheet } = ReactPDF;
 
 const styles = StyleSheet.create({
   page: { padding: 50, fontFamily: 'Helvetica', fontSize: 11, lineHeight: 1.5 },

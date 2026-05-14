@@ -8,6 +8,12 @@ import { eq, desc } from 'drizzle-orm';
 
 export const dynamic = 'force-dynamic';
 
+export async function DELETE() {
+  const db = getDb();
+  await db.delete(jobs);
+  return NextResponse.json({ ok: true });
+}
+
 export async function GET(_req?: Request) {
   const db = getDb();
   const allJobs = await db

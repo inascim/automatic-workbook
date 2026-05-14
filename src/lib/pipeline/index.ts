@@ -79,21 +79,24 @@ export async function enqueuePipelineJob(jobId: string): Promise<void> {
       return;
     }
 
-    // Step 1: Extract transcript
-    await setStatus('EXTRACTING');
+    // Step 1: Extract transcript (skip if already provided via file upload)
     let transcriptText: string;
-    try {
-      const provider = getTranscriptProvider(job.transcriptProvider);
-      const result = await provider.fetchTranscript(job.youtubeUrl);
-      transcriptText = result.text;
-      // Store transcript text so it can be displayed later
-      await db.update(jobs).set({ transcriptText, updatedAt: Date.now() }).where(eq(jobs.id, jobId));
-    } catch (err) {
-      await setStatus('FAILED', {
-        failedStep: 'EXTRACT',
-        errorMessage: toHumanError('EXTRACT', err),
-      });
-      return;
+    if (job.transcriptProvider === 'txt-file' && job.transcriptText) {
+      transcriptText = job.transcriptText;
+    } else {
+      await setStatus('EXTRACTING');
+      try {
+        const provider = getTranscriptProvider(job.transcriptProvider);
+        const result = await provider.fetchTranscript(job.youtubeUrl);
+        transcriptText = result.text;
+        await db.update(jobs).set({ transcriptText, updatedAt: Date.now() }).where(eq(jobs.id, jobId));
+      } catch (err) {
+        await setStatus('FAILED', {
+          failedStep: 'EXTRACT',
+          errorMessage: toHumanError('EXTRACT', err),
+        });
+        return;
+      }
     }
 
     // Step 2: Generate workbook markdown
@@ -104,6 +107,10 @@ export async function enqueuePipelineJob(jobId: string): Promise<void> {
       markdown = await generateChunkedWorkbook(transcriptText, profile, model);
     } catch (err) {
       console.error('[Pipeline] GENERATE error:', err);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const e = err as any;
+      console.error('[Pipeline] GENERATE error data:', JSON.stringify(e?.data?.error));
+      console.error('[Pipeline] GENERATE error data:', JSON.stringify(e?.responseBody));
       await setStatus('FAILED', {
         failedStep: 'GENERATE',
         errorMessage: toHumanError('GENERATE', err),

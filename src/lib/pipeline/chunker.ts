@@ -41,35 +41,55 @@ export async function generateChunkedWorkbook(
 ): Promise<string> {
   const chunks = splitTranscript(transcript);
 
+  const MAX_TOKENS = 4000;
+  let totalIn = 0;
+  let totalOut = 0;
+
+  function logUsage(label: string, usage: { inputTokens?: number; outputTokens?: number }) {
+    totalIn += usage.inputTokens ?? 0;
+    totalOut += usage.outputTokens ?? 0;
+    console.log(`[Chunker] ${label}: ${usage.inputTokens ?? 0} in / ${usage.outputTokens ?? 0} out`);
+  }
+
   if (chunks.length === 1) {
-    const { text } = await generateText({
+    const { text, usage } = await generateText({
       model,
       system: profile.prompt,
       prompt: chunks[0],
+      maxOutputTokens: MAX_TOKENS,
     });
+    logUsage('single chunk', usage);
+    console.log(`[Chunker] total tokens: ${totalIn + totalOut} (${totalIn} in / ${totalOut} out)`);
     return text;
   }
 
-  // Map: generate workbook section per chunk (parallel, bounded by model rate limits)
-  const sections = await Promise.all(
-    chunks.map((chunk, i) =>
-      generateText({
-        model,
-        system: profile.prompt,
-        prompt: `Part ${i + 1} of ${chunks.length}:\n\n${chunk}`,
-      }).then((r) => r.text)
-    )
-  );
+  console.log(`[Chunker] transcript split into ${chunks.length} chunks`);
+
+  // Map: generate workbook section per chunk (sequential to avoid rate limits)
+  const sections: string[] = [];
+  for (let i = 0; i < chunks.length; i++) {
+    const { text, usage } = await generateText({
+      model,
+      system: profile.prompt,
+      prompt: `Part ${i + 1} of ${chunks.length}:\n\n${chunks[i]}`,
+      maxOutputTokens: MAX_TOKENS,
+    });
+    logUsage(`chunk ${i + 1}/${chunks.length}`, usage);
+    sections.push(text);
+  }
 
   // Reduce: merge sections into one coherent document
-  const { text: merged } = await generateText({
+  const { text: merged, usage: mergeUsage } = await generateText({
     model,
     system:
       'You are merging multiple workbook sections into one coherent document in Portuguese (pt-BR). ' +
       'Preserve all content, remove duplicate headings and repeated introductory sentences, ' +
       'ensure smooth transitions between sections, maintain the original formatting style.',
     prompt: sections.join('\n\n---\n\n'),
+    maxOutputTokens: MAX_TOKENS,
   });
+  logUsage('merge', mergeUsage);
+  console.log(`[Chunker] total tokens: ${totalIn + totalOut} (${totalIn} in / ${totalOut} out)`);
 
   return merged;
 }

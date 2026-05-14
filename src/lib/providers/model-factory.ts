@@ -8,11 +8,11 @@ export type AIProviderName = 'claude' | 'openai' | 'gemini';
 export function getModel(provider: AIProviderName): LanguageModel {
   switch (provider) {
     case 'claude':
-      return anthropic('claude-sonnet-4-5');
+      return anthropic('claude-haiku-4-5-20251001');
     case 'openai':
       return openai('gpt-4o');
     case 'gemini':
-      return google('gemini-2.5-flash-preview-05-20');
+      return google('gemini-2.0-flash');
     default:
       throw new Error(`Unknown AI provider: ${provider}`);
   }
