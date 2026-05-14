@@ -12,8 +12,8 @@ Three phases deliver the complete ETL pipeline. Phase 1 closes the core loop end
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Working Pipeline** - URL in, PDF out — close the core loop end-to-end
-- [ ] **Phase 2: Management** - Job history, transcript preview, and full profile CRUD
+- [x] **Phase 1: Working Pipeline** - URL in, PDF out — close the core loop end-to-end
+- [x] **Phase 2: Management** - Job history, transcript preview, and full profile CRUD
 - [ ] **Phase 3: Storage & Drive** - Configurable output folder and optional Google Drive upload
 
 ## Phase Details
@@ -51,9 +51,9 @@ Plans:
 
 Plans:
 - [x] 02-01-PLAN.md — Backend API routes: GET /api/jobs list, GET transcript, POST/PUT/DELETE profiles
-- [ ] 02-02-PLAN.md — Job history UI: server-load on mount, transcript preview dialog in JobRow
+- [x] 02-02-PLAN.md — Job history UI: server-load on mount, transcript preview dialog in JobRow
 - [x] 02-03-PLAN.md — Profiles UI: /profiles page, ProfileList, ProfileForm with create/edit/delete
-- [ ] 02-04-PLAN.md — Nav wiring: Manage Profiles link on home page + end-to-end human verify
+- [x] 02-04-PLAN.md — Nav wiring: Manage Profiles link on home page + end-to-end human verify
 
 ### Phase 3: Storage & Drive
 **Goal**: User controls where PDFs are saved locally and can optionally push them to Google Drive per run
@@ -71,6 +71,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Working Pipeline | 4.5/5 | In progress (checkpoint) | - |
-| 2. Management | 2/4 | In Progress|  |
+| 1. Working Pipeline | 5/5 | Complete | 2026-05-14 |
+| 2. Management | 4/4 | Complete | 2026-05-14 |
 | 3. Storage & Drive | 0/? | Not started | - |

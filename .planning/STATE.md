@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-05-14)
 ## Current Position
 
 Phase: 2 of 3 (Management)
-Plan: 3 of 4 in current phase
-Status: In progress
-Last activity: 2026-05-14 — 02-03 complete: profile management UI (/profiles page, ProfileList, ProfileDialog, DeleteConfirmDialog)
+Plan: 4 of 4 in current phase
+Status: Complete
+Last activity: 2026-05-14 — 02-04 complete: home page "Manage Profiles →" nav link; all Phase 2 features human-verified end-to-end
 
-Progress: [████████░░] 75%
+Progress: [██████████] 100% (Phase 2 complete)
 
 ## Performance Metrics
 
@@ -66,6 +66,8 @@ Recent decisions affecting current work:
 - 02-01: Drizzle explicit column selection (not .omit()) used for GET /api/jobs to exclude transcriptText from list
 - 02-01: GET route handler typed as _req?: Request (optional) to allow tests to pass NextRequest without TS errors
 - 02-01: DELETE profile guards in order: existence check → isDefault check → count check (avoids count query for common cases)
+- 02-04: Next.js Link component (not anchor) used for /profiles navigation — preserves client-side routing
+- 02-04: Flex justify-between header pattern for title + nav link layout on home page
 
 ### Pending Todos
 
@@ -74,9 +76,9 @@ Recent decisions affecting current work:
 ### Session Continuity
 
 Last session: 2026-05-14
-Stopped at: Phase 1 approved — proceeding to plan Phase 2 (Management)
+Stopped at: Completed 02-04-PLAN.md — Phase 2 complete
 Resume file: None
-Next step: /gsd:plan-phase 2
+Next step: /gsd:plan-phase 3
 
 ### Blockers/Concerns
 
@@ -86,6 +88,6 @@ Next step: /gsd:plan-phase 2
 
 ## Session Continuity
 
-Last session: 2026-05-14T00:00:00Z
-Stopped at: Completed 02-03-PLAN.md — profile management UI
+Last session: 2026-05-14T20:41:53Z
+Stopped at: Completed 02-04-PLAN.md — home nav link + Phase 2 human verification
 Resume file: None
