@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-05-14)
 ## Current Position
 
 Phase: 1 of 3 (Working Pipeline)
-Plan: 4 of 5 in current phase
-Status: In progress
-Last activity: 2026-05-14 — Completed 01-04-PLAN.md (API routes: job submission, status, download, profiles)
+Plan: 5 of 5 in current phase
+Status: In progress (awaiting human checkpoint)
+Last activity: 2026-05-14 — Completed 01-05 Tasks 1 & 2 (UI split-layout, polling hook, job list, submit form); Task 3 is human-verify checkpoint
 
-Progress: [████░░░░░░] 40%
+Progress: [████▌░░░░░] 45%
 
 ## Performance Metrics
 
@@ -60,6 +60,8 @@ Recent decisions affecting current work:
 - 01-04: Zod v4 uses .issues not .errors — ZodError.errors is undefined in Zod v4; access validation issues via .issues
 - 01-04: Buffer not assignable to BodyInit — wrap Buffer with new Uint8Array(buffer) for NextResponse constructor
 - 01-04: Next.js 15 route params are a Promise — always await params before destructuring { id }
+- 01-05: base-ui CollapsibleTrigger has no asChild prop (unlike Radix) — style directly via className
+- 01-05: base-ui Select onValueChange passes string|null — guard with if(v) before setState
 
 ### Pending Todos
 
@@ -73,6 +75,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-14T01:12:15Z
-Stopped at: Completed 01-04-PLAN.md — API routes: job submission, status polling, download, profiles
+Last session: 2026-05-14T01:24:41Z
+Stopped at: 01-05 Tasks 1 & 2 complete — checkpoint reached for human end-to-end verification of UI
 Resume file: None

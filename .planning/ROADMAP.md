@@ -35,7 +35,7 @@ Plans:
 - [x] 01-02-PLAN.md — TranscriptProvider interface, YouTube captions (dual-library fallback), Whisper stub, chunker
 - [x] 01-03-PLAN.md — AI providers, model factory, PDF/DOCX renderers, pipeline orchestrator
 - [x] 01-04-PLAN.md — API routes: job submission, status polling, file download, profiles
-- [ ] 01-05-PLAN.md — Split-layout UI, submit form, live job list, polling hook, end-to-end verify
+- [ ] 01-05-PLAN.md — Split-layout UI, submit form, live job list, polling hook, end-to-end verify (Tasks 1 & 2 done; awaiting human checkpoint)
 
 ### Phase 2: Management
 **Goal**: User can review past jobs, re-download PDFs, inspect transcripts, and manage prompt profiles from the UI
@@ -65,6 +65,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Working Pipeline | 4/5 | In progress | - |
+| 1. Working Pipeline | 4.5/5 | In progress (checkpoint) | - |
 | 2. Management | 0/? | Not started | - |
 | 3. Storage & Drive | 0/? | Not started | - |
