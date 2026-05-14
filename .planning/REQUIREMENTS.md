@@ -9,7 +9,7 @@
 
 - [ ] **PIPE-01**: User can submit a single YouTube URL to start a workbook job
 - [ ] **PIPE-02**: User can submit a list of YouTube URLs and receive one PDF per video
-- [ ] **PIPE-03**: User can select the transcription provider at submission time (YouTube captions, Whisper, Gemini)
+- [x] **PIPE-03**: User can select the transcription provider at submission time (YouTube captions, Whisper, Gemini)
 - [ ] **PIPE-04**: User can select the AI provider at submission time (Claude, OpenAI, Gemini)
 - [ ] **PIPE-05**: User can select a named prompt profile at submission time
 - [ ] **PIPE-06**: System generates a structured PDF study workbook from the transcript using the selected AI and profile
@@ -69,7 +69,7 @@
 |-------------|-------|--------|
 | PIPE-01 | Phase 1 | Pending |
 | PIPE-02 | Phase 1 | Pending |
-| PIPE-03 | Phase 1 | Pending |
+| PIPE-03 | Phase 1 | Complete (01-02) |
 | PIPE-04 | Phase 1 | Pending |
 | PIPE-05 | Phase 1 | Pending |
 | PIPE-06 | Phase 1 | Pending |

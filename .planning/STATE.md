@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-05-14)
 ## Current Position
 
 Phase: 1 of 3 (Working Pipeline)
-Plan: 1 of 5 in current phase
+Plan: 2 of 5 in current phase
 Status: In progress
-Last activity: 2026-05-14 — Completed 01-01-PLAN.md (scaffold, DB schema, instrumentation)
+Last activity: 2026-05-14 — Completed 01-02-PLAN.md (TranscriptProvider interface, YouTubeCaptionsProvider, chunker)
 
-Progress: [█░░░░░░░░░] 10%
+Progress: [██░░░░░░░░] 20%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 1
-- Average duration: 5 min
-- Total execution time: 5 min
+- Total plans completed: 2
+- Average duration: 7.5 min
+- Total execution time: 15 min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 1. Working Pipeline | 1 | 5 min | 5 min |
+| 1. Working Pipeline | 2 | 15 min | 7.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (5 min)
-- Trend: baseline established
+- Last 5 plans: 01-01 (5 min), 01-02 (10 min)
+- Trend: steady
 
 *Updated after each plan completion*
 
@@ -50,6 +50,10 @@ Recent decisions affecting current work:
 - 01-01: globalThis DB singleton — survives Next.js dev hot-reloads without duplicate connections
 - 01-01: WAL mode on SQLite — concurrent reads safe alongside writes
 - 01-01: instrumentation.ts for migrations — server self-configures on startup, no manual migration step
+- 01-02: @playzone/youtube-transcript uses class-based API (YouTubeTranscriptApi.fetch(videoId)) not fetchTranscript() — read types before assuming
+- 01-02: WhisperProvider is Phase 1 stub (yt-dlp audio extraction deferred to later task)
+- 01-02: LanguageModel replaces LanguageModelV1 in ai SDK v6
+- 01-02: jest + ts-jest added as test infrastructure for TDD tasks
 
 ### Pending Todos
 
@@ -63,6 +67,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-14T00:34:55Z
-Stopped at: Completed 01-01-PLAN.md — scaffold, DB schema, seed, instrumentation
+Last session: 2026-05-14T00:45:00Z
+Stopped at: Completed 01-02-PLAN.md — TranscriptProvider interface, YouTubeCaptionsProvider, chunker, WhisperProvider stub
 Resume file: None
