@@ -8,7 +8,7 @@ import { eq, desc } from 'drizzle-orm';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(_req?: Request) {
   const db = getDb();
   const allJobs = await db
     .select({
