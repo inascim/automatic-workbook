@@ -62,7 +62,15 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. User can change the local output folder path in settings and subsequent PDFs are saved there
   2. User can check an opt-in checkbox at job submission and the completed PDF is uploaded to their Google Drive
-**Plans**: TBD
+**Plans**: 6 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — DB schema: settings table + driveUpload/driveUrl columns + migration + instrumentation update
+- [ ] 03-02-PLAN.md — Settings API: GET/POST /api/settings, POST /api/settings/test-drive, getEffectiveOutputDir() helper
+- [ ] 03-03-PLAN.md — Drive library: googleapis install, uploadToDrive(), saveJobFiles() DB-first path, pipeline Drive step
+- [ ] 03-04-PLAN.md — Settings UI: /settings page with Local Storage + Google Drive sections, Settings → nav link
+- [ ] 03-05-PLAN.md — Drive UI: Drive checkbox in submit form, View in Drive link + warning in job-row, JobState update
+- [ ] 03-06-PLAN.md — Human verification: end-to-end Phase 3 UAT
 
 ## Progress
 
@@ -72,5 +80,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Working Pipeline | 5/5 | Complete | 2026-05-14 |
-| 2. Management | 4/4 | Complete | 2026-05-14 |
+| 2. Management | 4/4 | Complete    | 2026-05-14 |
 | 3. Storage & Drive | 0/? | Not started | - |
