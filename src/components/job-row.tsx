@@ -1,5 +1,7 @@
 'use client';
 
+import { useState, useEffect } from 'react';
+import { Dialog } from '@base-ui/react/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { JobState } from '@/hooks/use-jobs';
@@ -40,11 +42,28 @@ export function JobRow({ job }: { job: JobState }) {
   const isDone = job.status === 'DONE';
   const isFailed = job.status === 'FAILED';
 
+  const [transcriptOpen, setTranscriptOpen] = useState(false);
+  const [transcript, setTranscript] = useState<string | null>(null);
+  const [transcriptLoading, setTranscriptLoading] = useState(false);
+
+  useEffect(() => {
+    if (!transcriptOpen) return;
+    setTranscriptLoading(true);
+    setTranscript(null);
+    fetch(`/api/jobs/${job.id}/transcript`)
+      .then(r => r.json())
+      .then(data => setTranscript(data.transcript ?? null))
+      .catch(() => setTranscript(null))
+      .finally(() => setTranscriptLoading(false));
+  }, [transcriptOpen, job.id]);
+
+  const displayTitle = job.videoTitle ?? truncateUrl(job.youtubeUrl);
+
   return (
     <div className="flex flex-col gap-2 p-4 border rounded-lg bg-card">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm text-muted-foreground truncate flex-1" title={job.youtubeUrl}>
-          {truncateUrl(job.youtubeUrl)}
+          {displayTitle}
         </span>
         <Badge variant={STATUS_VARIANT[job.status] ?? 'secondary'}>
           {STATUS_LABELS[job.status] ?? job.status}
@@ -56,7 +75,7 @@ export function JobRow({ job }: { job: JobState }) {
       )}
 
       {isDone && (
-        <div className="flex gap-2 mt-1">
+        <div className="flex gap-2 mt-1 flex-wrap">
           <Button
             size="sm"
             variant="default"
@@ -71,6 +90,28 @@ export function JobRow({ job }: { job: JobState }) {
           >
             Download DOCX
           </Button>
+
+          <Dialog.Root open={transcriptOpen} onOpenChange={(o) => setTranscriptOpen(o)}>
+            <Dialog.Trigger render={<Button size="sm" variant="outline">View Transcript</Button>} />
+            <Dialog.Portal>
+              <Dialog.Backdrop className="fixed inset-0 bg-black/50 z-40" />
+              <Dialog.Popup className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-background border rounded-xl p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto z-50 shadow-lg">
+                <Dialog.Title className="text-lg font-semibold mb-2">
+                  Transcript — {job.videoTitle ?? truncateUrl(job.youtubeUrl)}
+                </Dialog.Title>
+                {transcriptLoading && (
+                  <p className="text-sm text-muted-foreground">Loading transcript...</p>
+                )}
+                {!transcriptLoading && transcript && (
+                  <pre className="text-sm whitespace-pre-wrap font-mono">{transcript}</pre>
+                )}
+                {!transcriptLoading && !transcript && (
+                  <p className="text-sm text-muted-foreground">No transcript available for this job.</p>
+                )}
+                <Dialog.Close render={<Button variant="outline" className="mt-4">Close</Button>} />
+              </Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
         </div>
       )}
     </div>
