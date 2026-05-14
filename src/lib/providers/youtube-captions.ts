@@ -1,5 +1,4 @@
 import { YoutubeTranscript } from 'youtube-transcript';
-import { YouTubeTranscriptApi } from '@playzone/youtube-transcript';
 import type { TranscriptProvider, TranscriptResult } from '@/lib/pipeline/transcript';
 
 /**
@@ -33,21 +32,6 @@ export class YouTubeCaptionsProvider implements TranscriptProvider {
       }
     } catch (primaryErr) {
       console.warn('[YouTubeCaptions] Primary provider failed, trying fallback:', primaryErr);
-    }
-
-    // Fallback: @playzone/youtube-transcript (Invidious-based proxy approach)
-    if (!text) {
-      try {
-        const videoId = extractVideoId(youtubeUrl);
-        const api = new YouTubeTranscriptApi();
-        const fetched = await api.fetch(videoId);
-        const snippets = Array.from(fetched);
-        if (snippets.length > 0) {
-          text = snippets.map((s) => s.text).join(' ');
-        }
-      } catch (fallbackErr) {
-        console.warn('[YouTubeCaptions] Fallback provider also failed:', fallbackErr);
-      }
     }
 
     if (!text) {
