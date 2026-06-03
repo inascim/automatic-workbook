@@ -11,6 +11,19 @@ import { renderWorkbookDocx } from '@/lib/pipeline/docx';
 import { saveJobFiles } from '@/lib/pipeline/storage';
 import type { TranscriptProvider } from '@/lib/pipeline/transcript';
 
+async function fetchVideoTitle(youtubeUrl: string): Promise<string | null> {
+  try {
+    const res = await fetch(
+      `https://www.youtube.com/oembed?url=${encodeURIComponent(youtubeUrl)}&format=json`
+    );
+    if (!res.ok) return null;
+    const data = await res.json() as { title?: string };
+    return data.title ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function getTranscriptProvider(providerName: string): TranscriptProvider {
   switch (providerName) {
     case 'whisper':
@@ -78,6 +91,15 @@ export async function enqueuePipelineJob(jobId: string): Promise<void> {
         errorMessage: `Profile not found: ${job.profileId}`,
       });
       return;
+    }
+
+    // Fetch video title in the background (best-effort, non-blocking)
+    if (job.transcriptProvider !== 'txt-file') {
+      fetchVideoTitle(job.youtubeUrl).then(title => {
+        if (title) {
+          db.update(jobs).set({ videoTitle: title, updatedAt: Date.now() }).where(eq(jobs.id, jobId)).catch(() => {});
+        }
+      });
     }
 
     // Step 1: Extract transcript (skip if already provided via file upload)
