@@ -11,6 +11,7 @@ export const jobs = sqliteTable('jobs', {
   errorMessage: text('error_message'),
   transcriptProvider: text('transcript_provider').notNull().default('youtube-captions'),
   // transcriptProvider values: youtube-captions | whisper | gemini
+  aiModel: text('ai_model').notNull().default('claude-haiku-4-5-20251001'),
   aiProvider: text('ai_provider').notNull().default('claude'),
   // aiProvider values: claude | openai | gemini
   profileId: text('profile_id').notNull(),

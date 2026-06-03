@@ -29,6 +29,26 @@ interface SubmitFormProps {
 
 type InputMode = 'youtube' | 'file';
 
+const MODEL_OPTIONS: Record<string, { value: string; label: string }[]> = {
+  claude: [
+    { value: 'claude-haiku-4-5-20251001', label: 'Claude Haiku (fast)' },
+    { value: 'claude-sonnet-4-5-20251001', label: 'Claude Sonnet (balanced)' },
+    { value: 'claude-opus-4-5-20251001', label: 'Claude Opus (best quality)' },
+  ],
+  openai: [
+    { value: 'gpt-4o', label: 'GPT-4o' },
+  ],
+  gemini: [
+    { value: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash' },
+  ],
+};
+
+const DEFAULT_MODEL: Record<string, string> = {
+  claude: 'claude-haiku-4-5-20251001',
+  openai: 'gpt-4o',
+  gemini: 'gemini-2.0-flash',
+};
+
 export function SubmitForm({ onJobsCreated }: SubmitFormProps) {
   const [inputMode, setInputMode] = useState<InputMode>('youtube');
   const [urlText, setUrlText] = useState('');
@@ -36,6 +56,7 @@ export function SubmitForm({ onJobsCreated }: SubmitFormProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [transcriptProvider, setTranscriptProvider] = useState('youtube-captions');
   const [aiProvider, setAiProvider] = useState('claude');
+  const [aiModel, setAiModel] = useState('claude-haiku-4-5-20251001');
   const [profileId, setProfileId] = useState('');
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
@@ -54,6 +75,11 @@ export function SubmitForm({ onJobsCreated }: SubmitFormProps) {
       })
       .catch(() => {/* profiles load failure is non-fatal */});
   }, []);
+
+  function handleProviderChange(provider: string) {
+    setAiProvider(provider);
+    setAiModel(DEFAULT_MODEL[provider] ?? '');
+  }
 
   function switchMode(mode: InputMode) {
     setInputMode(mode);
@@ -80,6 +106,7 @@ export function SubmitForm({ onJobsCreated }: SubmitFormProps) {
             transcriptText,
             fileName: selectedFile.name,
             aiProvider,
+            aiModel,
             profileId: profileId || undefined,
           }),
         });
@@ -114,7 +141,7 @@ export function SubmitForm({ onJobsCreated }: SubmitFormProps) {
       const res = await fetch('/api/jobs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ urls, transcriptProvider, aiProvider, profileId: profileId || undefined }),
+        body: JSON.stringify({ urls, transcriptProvider, aiProvider, aiModel, profileId: profileId || undefined }),
       });
 
       const data = await res.json();
@@ -215,14 +242,28 @@ export function SubmitForm({ onJobsCreated }: SubmitFormProps) {
 
           <div className="flex flex-col gap-1.5">
             <label className="text-sm font-medium">AI provider</label>
-            <Select value={aiProvider} onValueChange={v => { if (v) setAiProvider(v); }}>
+            <Select value={aiProvider} onValueChange={v => { if (v) handleProviderChange(v); }}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="claude">Claude (Anthropic)</SelectItem>
-                <SelectItem value="openai">GPT-4o (OpenAI)</SelectItem>
+                <SelectItem value="openai">OpenAI</SelectItem>
                 <SelectItem value="gemini">Gemini (Google)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium">AI model</label>
+            <Select value={aiModel} onValueChange={v => { if (v) setAiModel(v); }}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(MODEL_OPTIONS[aiProvider] ?? []).map(m => (
+                  <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

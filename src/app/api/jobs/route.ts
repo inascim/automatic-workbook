@@ -37,11 +37,20 @@ export async function GET(_req?: Request) {
   return NextResponse.json({ jobs: allJobs });
 }
 
+const AI_MODELS = [
+  'claude-haiku-4-5-20251001',
+  'claude-sonnet-4-5-20251001',
+  'claude-opus-4-5-20251001',
+  'gpt-4o',
+  'gemini-2.0-flash',
+] as const;
+
 const urlSubmitSchema = z.object({
   mode: z.literal('youtube').optional(),
   urls: z.array(z.string().url()).min(1, 'No URLs provided'),
   transcriptProvider: z.enum(['youtube-captions', 'whisper', 'gemini']).default('youtube-captions'),
   aiProvider: z.enum(['claude', 'openai', 'gemini']).default('claude'),
+  aiModel: z.enum(AI_MODELS).default('claude-haiku-4-5-20251001'),
   profileId: z.string().optional(),
 });
 
@@ -50,6 +59,7 @@ const fileSubmitSchema = z.object({
   transcriptText: z.string().min(1, 'File content is empty'),
   fileName: z.string().min(1),
   aiProvider: z.enum(['claude', 'openai', 'gemini']).default('claude'),
+  aiModel: z.enum(AI_MODELS).default('claude-haiku-4-5-20251001'),
   profileId: z.string().optional(),
 });
 
@@ -81,7 +91,7 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Invalid request' }, { status: 400 });
     }
-    const { transcriptText, fileName, aiProvider, profileId } = parsed.data;
+    const { transcriptText, fileName, aiProvider, aiModel, profileId } = parsed.data;
 
     const db = getDb();
     let resolvedProfileId = profileId;
@@ -100,6 +110,7 @@ export async function POST(req: NextRequest) {
       status: 'QUEUED',
       transcriptProvider: 'txt-file',
       aiProvider,
+      aiModel,
       profileId: resolvedProfileId!,
       transcriptText,
       createdAt: now,
@@ -115,7 +126,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Invalid request' }, { status: 400 });
   }
 
-  const { urls, transcriptProvider, aiProvider, profileId } = parsed.data;
+  const { urls, transcriptProvider, aiProvider, aiModel, profileId } = parsed.data;
 
   // Validate all URLs are YouTube
   for (const url of urls) {
@@ -148,6 +159,7 @@ export async function POST(req: NextRequest) {
     status: 'QUEUED',
     transcriptProvider,
     aiProvider,
+    aiModel,
     profileId: resolvedProfileId!,
     createdAt: now,
     updatedAt: now,

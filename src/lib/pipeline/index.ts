@@ -4,7 +4,7 @@ import { jobs, profiles } from '@/lib/db/schema';
 import { getQueue } from '@/lib/queue/index';
 import { YouTubeCaptionsProvider } from '@/lib/providers/youtube-captions';
 import { WhisperProvider } from '@/lib/providers/whisper';
-import { getModel, type AIProviderName } from '@/lib/providers/model-factory';
+import { getModel, type AIProviderName, type AIModelId } from '@/lib/providers/model-factory';
 import { generateChunkedWorkbook } from '@/lib/pipeline/chunker';
 import { renderWorkbookPdf } from '@/lib/pipeline/pdf';
 import { renderWorkbookDocx } from '@/lib/pipeline/docx';
@@ -104,7 +104,7 @@ export async function enqueuePipelineJob(jobId: string): Promise<void> {
     await setStatus('GENERATING');
     let markdown: string;
     try {
-      const model = getModel(job.aiProvider as AIProviderName);
+      const model = getModel(job.aiProvider as AIProviderName, job.aiModel as AIModelId);
       markdown = await generateChunkedWorkbook(transcriptText, profile, model);
     } catch (err) {
       console.error('[Pipeline] GENERATE error:', err);
