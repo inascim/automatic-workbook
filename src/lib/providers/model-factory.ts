@@ -4,7 +4,7 @@ import { google } from '@ai-sdk/google';
 import type { LanguageModel } from 'ai';
 
 export type AIProviderName = 'claude' | 'openai' | 'gemini';
-export type AIClaudeModelId = 'claude-haiku-4-5-20251001' | 'claude-sonnet-4-5-20251001' | 'claude-opus-4-5-20251001';
+export type AIClaudeModelId = 'claude-haiku-4-5-20251001' | 'claude-sonnet-4-6' | 'claude-opus-4-8';
 export type AIOpenAIModelId = 'gpt-4o';
 export type AIGeminiModelId = 'gemini-2.0-flash';
 

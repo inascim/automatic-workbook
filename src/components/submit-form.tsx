@@ -32,8 +32,8 @@ type InputMode = 'youtube' | 'file';
 const MODEL_OPTIONS: Record<string, { value: string; label: string }[]> = {
   claude: [
     { value: 'claude-haiku-4-5-20251001', label: 'Claude Haiku (fast)' },
-    { value: 'claude-sonnet-4-5-20251001', label: 'Claude Sonnet (balanced)' },
-    { value: 'claude-opus-4-5-20251001', label: 'Claude Opus (best quality)' },
+    { value: 'claude-sonnet-4-6', label: 'Claude Sonnet (balanced)' },
+    { value: 'claude-opus-4-8', label: 'Claude Opus (best quality)' },
   ],
   openai: [
     { value: 'gpt-4o', label: 'GPT-4o' },

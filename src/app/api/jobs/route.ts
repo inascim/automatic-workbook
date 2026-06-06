@@ -39,8 +39,8 @@ export async function GET(_req?: Request) {
 
 const AI_MODELS = [
   'claude-haiku-4-5-20251001',
-  'claude-sonnet-4-5-20251001',
-  'claude-opus-4-5-20251001',
+  'claude-sonnet-4-6',
+  'claude-opus-4-8',
   'gpt-4o',
   'gemini-2.0-flash',
 ] as const;
